@@ -1,0 +1,39 @@
+{
+  "manifest_version": 2,
+  "name": "Kokoro Read Aloud",
+  "version": "0.1.0",
+  "description": "Reads selected text aloud with the Kokoro voice, on your own GPU. Audio is kept per page until you close it.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "kokoro-read-aloud@local.extension",
+      "strict_min_version": "141.0"
+    }
+  },
+  "icons": { "48": "icons/icon.svg", "96": "icons/icon.svg" },
+  "background": { "page": "background.html", "persistent": true },
+  "browser_action": {
+    "default_title": "Kokoro Read Aloud",
+    "default_icon": "icons/icon.svg",
+    "default_popup": "popup.html"
+  },
+  "permissions": [
+    "menus",
+    "activeTab",
+    "tabs",
+    "storage",
+    "unlimitedStorage",
+    "https://huggingface.co/*",
+    "https://*.hf.co/*"
+  ],
+  "commands": {
+    "read-selection": {
+      "suggested_key": { "default": "Alt+Shift+R" },
+      "description": "Read the selected text, or pause and resume when nothing is selected"
+    },
+    "stop-reading": {
+      "suggested_key": { "default": "Alt+Shift+S" },
+      "description": "Stop reading"
+    }
+  },
+  "content_security_policy": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+}

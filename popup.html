@@ -1,0 +1,74 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <img src="icons/icon.svg" alt="" width="20" height="20" />
+        <strong>Kokoro</strong>
+      </div>
+      <span id="status" class="status"><i class="dot"></i><span>Starting…</span></span>
+    </header>
+
+    <section class="player">
+      <div class="controls">
+        <button id="read" class="primary">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+          Read selection
+        </button>
+        <button id="pause" class="icon" title="Pause" hidden>
+          <svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z" /></svg>
+        </button>
+        <button id="stop" class="icon" title="Stop" hidden>
+          <svg viewBox="0 0 24 24"><path d="M6 6h12v12H6z" /></svg>
+        </button>
+      </div>
+      <div id="progress" class="progress" hidden>
+        <div class="bar"><div id="bar-fill"></div></div>
+        <span id="progress-text"></span>
+      </div>
+      <p id="message" class="message" hidden></p>
+    </section>
+
+    <section class="voices">
+      <div class="section-head">
+        <h2>Voice</h2>
+        <span id="current-voice" class="muted"></span>
+      </div>
+      <div class="filters">
+        <div class="chips" data-filter="accent">
+          <button class="chip active" data-value="">All</button>
+          <button class="chip" data-value="American">🇺🇸 US</button>
+          <button class="chip" data-value="British">🇬🇧 UK</button>
+        </div>
+        <div class="chips" data-filter="gender">
+          <button class="chip active" data-value="">All</button>
+          <button class="chip" data-value="female">Female</button>
+          <button class="chip" data-value="male">Male</button>
+        </div>
+      </div>
+      <ul id="voice-list" class="voice-list" role="listbox"></ul>
+    </section>
+
+    <section class="speed">
+      <div class="section-head">
+        <h2>Speed</h2>
+        <output id="speed-out"></output>
+      </div>
+      <input id="speed" type="range" min="0.7" max="1.5" step="0.05" />
+    </section>
+
+    <footer>
+      <div class="saved">
+        <span id="saved" class="muted"></span>
+        <button id="forget" class="link" hidden>Clear</button>
+      </div>
+      <span id="shortcuts" class="muted"></span>
+    </footer>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
