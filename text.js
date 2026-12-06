@@ -5,8 +5,8 @@ export const hasWords = (text) => SPEAKABLE.test(text);
 
 // Past about this many characters at once, the GPU reads gibberish.
 export const GPU_MAX_CHARS = 100;
-// A longer sentence is cut at clauses, so the first audio never waits on a run-on sentence.
-export const MAX_UNIT = 250;
+// One model run per unit, so a unit plays as soon as that one run is done.
+export const MAX_UNIT = GPU_MAX_CHARS;
 
 // Cut where the voice pauses anyway: after , ; : dashes or ")", and before "(".
 const CLAUSE_BREAK = /(?<=[,;:—–)])\s+|\s+(?=\()/u;
