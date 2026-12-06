@@ -1,0 +1,27 @@
+# Secrets (AMO API keys)
+.env
+.env.*
+!.env.example
+
+# Claude Code personal settings and per-session worktrees
+.claude/settings.local.json
+.claude/worktrees/
+
+# Third-party builds, fetched by `npm run vendor` (decision 0003)
+vendor/
+
+# Build output
+dist/
+web-ext-artifacts/
+*.xpi
+
+# Node
+node_modules/
+*.log
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
