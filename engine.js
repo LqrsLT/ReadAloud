@@ -134,7 +134,7 @@ const start = async (voice) => {
 
 let queue = Promise.resolve();
 
-// Reads `text` into MP3 audio. One request at a time: the model is not re-entrant.
+// Reads `text` into 24 kHz samples. One request at a time: the model is not re-entrant.
 export const speak = (text, { voice, speed, signal }) => {
   const job = queue.then(() => run(text, voice, speed, signal));
   queue = job.catch(() => {});
@@ -155,7 +155,7 @@ const run = async (text, voice, speed, signal) => {
   if (Number.isFinite(rate) && rate > 0) {
     state.realtime = state.realtime === null ? rate : 0.7 * state.realtime + 0.3 * rate;
   }
-  return encodeMp3(samples);
+  return samples;
 };
 
 // One model run, watched for GPU errors and hangs. Either one is fatal.

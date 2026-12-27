@@ -47,24 +47,29 @@ broken device's runs still resolve, with garbage audio. So:
    lost).
 2. **Units** (`text.toUnits`). NFKC, invisible characters removed, hard-wrapped lines
    joined (a line that continues in lowercase), split into lines, then sentences with
-   `Intl.Segmenter`. A sentence over 250 characters is cut at clauses (`, ; : — ) (`),
-   so the first audio never waits on a run-on sentence.
+   `Intl.Segmenter`. A sentence over 100 characters is cut at clauses (`, ; : — ) (`),
+   then between words: 100 is the most the GPU reads cleanly at once, so every unit is a
+   single model run and plays as soon as that run is done.
 3. **Producing** (`produce`). For each unit, in order: the saved MP3 for
-   `[page, voice|speed|text]`, or `engine.speak` and then save. It runs ahead of playback
-   without limit, so everything selected ends up saved.
-4. **Speaking** (`engine.speak`). The unit is cut again into pieces of at most 100
-   characters, because past that the GPU reads gibberish (seen in Readest). Each piece is
-   one model run; the runs are joined with the silence at each cut trimmed and a 0.15 s
-   pause put in, then encoded as 48 kbps mono MP3 (lamejs).
-5. **Playing** (`play`). Each clip is decoded, and its silent ends (Kokoro's own plus the
-   MP3 padding) are trimmed to 20 ms. Clips are scheduled back to back on one
+   `[page, voice|speed|text]`, or `engine.speak`. Fresh audio goes to playback as raw
+   samples straight away; the MP3 is encoded and saved after that, off the path to the
+   first sound. It runs ahead of playback without limit, so everything selected ends up
+   saved.
+4. **Speaking** (`engine.speak`). Returns 24 kHz samples. On the GPU a unit is one run.
+   On the CPU, and for longer text such as voice previews, the text is cut into pieces
+   (100 characters on the GPU, 300 on the CPU) whose runs are joined with the silence at
+   each cut trimmed and a 0.15 s pause put in. Saved audio is 48 kbps mono MP3 (lamejs).
+5. **Playing** (`play`). Fresh samples become an AudioBuffer directly; saved MP3 is
+   decoded. Each clip's silent ends (Kokoro's own plus the MP3 padding) are trimmed to
+   20 ms. Clips are scheduled back to back on one
    AudioContext, with a set pause after each: 0.28 s after a sentence, 0.12 s at a cut
    inside one, 0.4 s after a line without punctuation (a heading), all divided by the
    speed. Scheduling stays at most 10 s ahead of what is playing.
 6. **Pause** suspends the AudioContext (generation goes on). **Stop** aborts the
    session: queued requests reject, scheduled sources stop.
 
-The AudioContext is created on the first read.
+The AudioContext is opened when the browser starts and kept suspended, so the first read
+does not wait for the sound device. It is suspended again when reading ends or stops.
 
 ## Saved audio and page lifecycle (decision 0004)
 
@@ -88,5 +93,5 @@ mix with a reading's AudioContext. A preview pauses a reading that is playing.
 
 Polls `status` every 400 ms: model phase and download %, device, generation speed (×
 real time, an average over recent units), reading position, saved sentences for the
-active tab's page. Settings (voice, speed) are in `storage.local`; the background follows
+active tab's page, and how long the last read took from the request to the first sound. Settings (voice, speed) are in `storage.local`; the background follows
 `storage.onChanged`, and a new setting applies from the next read.

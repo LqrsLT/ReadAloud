@@ -53,6 +53,10 @@ browser.browserAction.setBadgeBackgroundColor({ color: '#6d4aff' });
 // Load at browser start, so the first read does not wait for it.
 settingsLoaded.then(() => engine.load(settings.voice)).catch((err) => console.error('[kokoro]', err));
 
+// Opened now and paused, so the first read does not wait for the sound device.
+const audio = new AudioContext();
+audio.suspend();
+
 // ---- Pages and their audio ------------------------------------------------
 
 const pageOf = (url) => {
@@ -116,8 +120,9 @@ setTimeout(async () => {
 
 // ---- Reading --------------------------------------------------------------
 
-let audio = null;
 let session = null;
+// Seconds from the request to the first sound, for the popup.
+let lastStartS = null;
 
 const clipKey = (s, text) => `${s.voice}|${s.speed}|${text}`;
 
@@ -141,7 +146,7 @@ const speechSpan = (buffer) => {
   return { offset: from / buffer.sampleRate, duration: (to - from) / buffer.sampleRate };
 };
 
-const read = async (tab, text) => {
+const read = async (tab, text, requestedAt = performance.now()) => {
   stop();
   stopPreview();
   await settingsLoaded;
@@ -153,6 +158,7 @@ const read = async (tab, text) => {
     units,
     voice: settings.voice,
     speed: settings.speed,
+    requestedAt,
     abort: new AbortController(),
     clips: units.map(() => Promise.withResolvers()),
     sources: new Set(),
@@ -169,6 +175,9 @@ const read = async (tab, text) => {
   return true;
 };
 
+const save = (page, key, samples) =>
+  store.put(page, key, engine.encodeMp3(samples)).catch((err) => console.error('[kokoro] not saved', err));
+
 // Reads every unit in order, from the page's saved audio when it is there.
 const produce = async (s) => {
   const { signal } = s.abort;
@@ -176,13 +185,16 @@ const produce = async (s) => {
     if (signal.aborted) return;
     const key = clipKey(s, text);
     try {
-      let mp3 = await store.get(s.page, key);
-      if (!mp3) {
-        mp3 = await engine.speak(text, { voice: s.voice, speed: s.speed, signal });
-        if (signal.aborted) return;
-        if (mp3.byteLength) store.put(s.page, key, mp3).catch((err) => console.error('[kokoro]', err));
+      const mp3 = await store.get(s.page, key);
+      if (mp3) {
+        s.clips[i].resolve({ mp3 });
+        continue;
       }
-      s.clips[i].resolve({ mp3 });
+      const samples = await engine.speak(text, { voice: s.voice, speed: s.speed, signal });
+      if (signal.aborted) return;
+      s.clips[i].resolve({ samples });
+      // Played from the samples first; the MP3 is made and saved once that is under way.
+      if (samples.length) setTimeout(() => save(s.page, key, samples));
     } catch (err) {
       if (signal.aborted) return;
       console.error(`[kokoro] could not read "${text}"`, err);
@@ -192,11 +204,17 @@ const produce = async (s) => {
   }
 };
 
-const hasSound = (clip) => clip?.mp3?.byteLength;
+const toBuffer = async (clip) => {
+  if (clip.mp3) return audio.decodeAudioData(clip.mp3.slice(0));
+  const buffer = audio.createBuffer(1, clip.samples.length, engine.SAMPLE_RATE);
+  buffer.copyToChannel(clip.samples, 0);
+  return buffer;
+};
+
+const hasSound = (clip) => clip && (clip.mp3?.byteLength || clip.samples?.length);
 
 // Plays the units back to back, each as soon as it is read.
 const play = async (s) => {
-  audio ??= new AudioContext();
   if (audio.state === 'suspended') await audio.resume();
   const { signal } = s.abort;
   let nextAt = 0;
@@ -204,7 +222,7 @@ const play = async (s) => {
     const clip = await promise;
     if (signal.aborted) return;
     if (!hasSound(clip)) continue;
-    const buffer = await audio.decodeAudioData(clip.mp3.slice(0));
+    const buffer = await toBuffer(clip);
     const span = speechSpan(buffer);
     if (!span) continue;
     while (nextAt - audio.currentTime > SCHEDULE_AHEAD_S) {
@@ -217,6 +235,7 @@ const play = async (s) => {
     source.connect(audio.destination);
     const at = Math.max(nextAt, audio.currentTime + START_LEAD_S);
     source.start(at, span.offset, span.duration);
+    if (!s.starts.length) lastStartS = (performance.now() - s.requestedAt) / 1000 + (at - audio.currentTime);
     s.sources.add(source);
     source.onended = () => s.sources.delete(source);
     s.starts.push([i, at]);
@@ -228,6 +247,7 @@ const play = async (s) => {
   }
   if (session === s) {
     session = null;
+    audio.suspend();
     updateMenus();
   }
 };
@@ -239,11 +259,12 @@ const stop = () => {
   s.abort.abort();
   for (const source of s.sources) source.stop();
   for (const clip of s.clips) clip.resolve(null);
+  audio.suspend();
   updateMenus();
 };
 
 const togglePause = async () => {
-  if (!session || !audio) return;
+  if (!session) return;
   if (audio.state === 'running') await audio.suspend();
   else await audio.resume();
   updateMenus();
@@ -252,8 +273,7 @@ const togglePause = async () => {
 // The unit playing now (or next, between units).
 const playingIndex = (s) => {
   let index = 0;
-  const now = audio?.currentTime ?? 0;
-  for (const [i, at] of s.starts) if (at <= now) index = i;
+  for (const [i, at] of s.starts) if (at <= audio.currentTime) index = i;
   return index;
 };
 
@@ -270,11 +290,11 @@ const preview = async (voice) => {
   if (!mp3) {
     const name = VOICES.find((v) => v.key === voice)?.name ?? 'Kokoro';
     const text = `Hi, I'm ${name}. This is how I sound when I read a page to you.`;
-    mp3 = await engine.speak(text, { voice, speed: settings.speed });
+    mp3 = engine.encodeMp3(await engine.speak(text, { voice, speed: settings.speed }));
     previews.set(key, mp3);
   }
   // A preview over a reading would be two voices at once: pause the reading.
-  if (session && audio?.state === 'running') {
+  if (session && audio.state === 'running') {
     await audio.suspend();
     updateMenus();
   }
@@ -317,15 +337,16 @@ browser.menus.removeAll().then(() => {
 });
 
 const updateMenus = () => {
-  const paused = audio?.state === 'suspended';
+  const paused = audio.state === 'suspended';
   browser.menus.update('pause', { visible: !!session, title: paused ? 'Resume reading' : 'Pause reading' });
   browser.menus.update('stop', { visible: !!session });
 };
 
 browser.menus.onClicked.addListener(async (info, tab) => {
+  const requestedAt = performance.now();
   if (info.menuItemId === 'read') {
     const text = (await selectionIn(tab.id, info.frameId)) || info.selectionText || '';
-    read(tab, text);
+    read(tab, text, requestedAt);
   } else if (info.menuItemId === 'pause') {
     togglePause();
   } else if (info.menuItemId === 'stop') {
@@ -334,11 +355,12 @@ browser.menus.onClicked.addListener(async (info, tab) => {
 });
 
 browser.commands.onCommand.addListener(async (command, tab) => {
+  const requestedAt = performance.now();
   tab ??= await activeTab();
   if (command === 'stop-reading') return stop();
   if (command !== 'read-selection' || !tab) return;
   const text = await selectionIn(tab.id);
-  if (text.trim()) read(tab, text);
+  if (text.trim()) read(tab, text, requestedAt);
   else togglePause();
 });
 
@@ -350,19 +372,21 @@ browser.runtime.onMessage.addListener(async (msg) => {
       return {
         model: { ...engine.state },
         reading: session && {
-          paused: audio?.state === 'suspended',
+          paused: audio.state === 'suspended',
           at: playingIndex(session) + 1,
           total: session.units.length,
           error: session.error,
         },
+        lastStart: lastStartS,
         saved: page ? await store.count(page) : 0,
         lastRestart: lastRestart ?? null,
       };
     }
     case 'read': {
+      const requestedAt = performance.now();
       const tab = await activeTab();
       if (!tab) return { ok: false };
-      return { ok: await read(tab, await selectionIn(tab.id)) };
+      return { ok: await read(tab, await selectionIn(tab.id), requestedAt) };
     }
     case 'pause':
       return togglePause();
