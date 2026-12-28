@@ -26,7 +26,7 @@ popup.js ──(runtime messages: status, read, pause, stop, preview, forget-pag
 
 ### The GPU watchdog
 
-Carried over from the Readest fork (`Read/apps/readest-app`), where these failures were
+Carried over from the Readest fork (`readest/apps/readest-app`), where these failures were
 seen. ONNX Runtime keeps its GPU device private and logs only validation errors, while a
 broken device's runs still resolve, with garbage audio. So:
 
