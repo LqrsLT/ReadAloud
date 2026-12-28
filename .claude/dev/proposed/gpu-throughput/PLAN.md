@@ -33,4 +33,9 @@ The popup's × and start time before and after, same text, same voice.
 
 ## Log
 
-- 2026-12-06: parked. Lars's Zen runs on the GPU; the gaps were silence, now trimmed.
+- 2026-12-06: Lars's Zen runs on the GPU; the gaps were silence, now trimmed.
+- 2026-12-06: measured on an RTX 3060 in Zen (Firefox 160) WebGPU: 1.5-2.2x real time, and
+  about 1.8 s to read a 27-character sentence. A second round of the same texts was no
+  faster, so per-shape shader compilation is not the cost. Suspect per-run overhead:
+  GPU-to-CPU readbacks (`mapAsync`) for ops ONNX Runtime runs on the CPU. Kokoro on this
+  GPU should be many times faster than this. Worth doing.

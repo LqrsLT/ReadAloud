@@ -1,12 +1,12 @@
 {
   "repository": "https://github.com/TTS-Read/Voice",
   "version": "0.1.0",
-  "revision": "80b2a8457fcc82f53d0ddb3681e388447c289b11",
+  "revision": "74817107af7c2cd64f988bb6366e40e672ad4687",
   "files": {
     "index.js": "0ba5fd277095c74ca956941e26c842eec66043b3b8ec01f9a94fea1f716d700f",
-    "index.d.ts": "60af8e08c308ee6a8273365ec9561331860db681a861d093a07cddea4a7103fb",
+    "index.d.ts": "fadecac1775a333c3cd64776f0b95de4d0ae76e99c261a93f640fa4384b4bebc",
     "narration.js": "81bd876ccfa4785a4d3c1342c6563606a715c21171472361dc005557b0c09dca",
-    "text.js": "e2700dbcc3b02bd4ef31004886a437b4a626836fe9bd3262ac90c1bdf4490f43",
+    "text.js": "8700f498cdc9d23baba9f90064c95e8bd22a78810307fd99bf90b99100110662",
     "LICENSE": "bca6a78d928d7fa7eb48cfff0cc23fc34b2b261848927b115a6563f92b700011"
   }
 }

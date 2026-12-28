@@ -19,8 +19,10 @@ This first step shares narration and text preparation. Kokoro loading, GPU watch
 Target: TTS-Read/Readest, TTS-Read/ReadAloud, TTS-Read/Voice. Preserve current repository visibility. Organization creation requires the account owner through GitHub's website. Do not transfer until the organization exists and ownership is verified.
 
 ## Verification
-Voice: 12 Node tests passed. ReadAloud: npm run verify passed (8 tests, formatting, Firefox lint with zero errors; existing vendor warnings and data-collection notice remain). XPI built and confirmed to include shared modules and license. Both snapshots match the committed Voice revision; a temporary modification was correctly rejected by --check and restored.
+Voice: 13 Node tests passed. ReadAloud: npm run verify passed (8 tests, formatting, Firefox lint with zero errors; existing vendor warnings and data-collection notice remain). XPI built and confirmed to include shared modules and license. Both snapshots match the committed Voice revision; a temporary modification was correctly rejected by --check and restored.
 
 New narration tests failed on old behavior before integration. No browser/GPU listening check was performed. Reload the built extension and read ordinary prose plus Markdown code to verify latency and voice quality.
 
 GitHub organization TTS-Read is created. Existing repositories were transferred preserving visibility, and Voice was created private. Code publication is being prepared. Readest was synced to upstream 0.12.26; preserving its deployed Android fork requires merging the existing custom-app branch before rebuilding.
+
+Merged current origin/development, retaining the faster-start path and its 100-character units. Voice accepts an application-specific unit limit; the extension supplies its GPU limit. Re-ran npm run verify successfully after the merge.

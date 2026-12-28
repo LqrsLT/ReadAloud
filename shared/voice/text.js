@@ -34,7 +34,7 @@ export const splitForModel = (text, max) => {
 
 const segmenter = new Intl.Segmenter('en', { granularity: 'sentence' });
 
-export const toUnits = (text) => {
+export const toUnits = (text, maxUnit = MAX_UNIT) => {
   const clean = text
     .normalize('NFKC')
     // Soft hyphens and zero-width characters sit inside words.
@@ -48,7 +48,7 @@ export const toUnits = (text) => {
   for (const line of clean.split(/\n+/)) {
     for (const { segment } of segmenter.segment(line.trim())) {
       const sentence = segment.trim();
-      if (hasWords(sentence)) units.push(...splitForModel(sentence, MAX_UNIT));
+      if (hasWords(sentence)) units.push(...splitForModel(sentence, maxUnit));
     }
   }
   return units;

@@ -1,7 +1,7 @@
 export const MAX_UNIT: number;
 export function hasWords(text: string): boolean;
 export function splitForModel(text: string, max: number): string[];
-export function toUnits(text: string): string[];
+export function toUnits(text: string, maxUnit?: number): string[];
 export function narrateCode(text: string): string;
 export function narrateText(text: string): string;
 

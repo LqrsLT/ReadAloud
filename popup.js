@@ -147,7 +147,8 @@ const RESTART_NOTICE_MS = 10 * 60_000;
 async function refresh() {
   const status = await send('status', { url: tab?.url }).catch(() => null);
   if (!status) return;
-  const { model, reading, saved, lastRestart } = status;
+  const { model, reading, saved, lastRestart, lastStart } = status;
+  $('timing').textContent = lastStart === null ? '' : `Last read started after ${lastStart.toFixed(2)} s`;
 
   let note = '';
   if (model.phase === 'loading') {
