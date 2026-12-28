@@ -23,6 +23,6 @@ Voice: 13 Node tests passed. ReadAloud: npm run verify passed (8 tests, formatti
 
 New narration tests failed on old behavior before integration. No browser/GPU listening check was performed. Reload the built extension and read ordinary prose plus Markdown code to verify latency and voice quality.
 
-GitHub organization TTS-Read is created. Existing repositories were transferred preserving visibility, and Voice was created private. Code publication is being prepared. Readest was synced to upstream 0.12.26; preserving its deployed Android fork requires merging the existing custom-app branch before rebuilding.
+GitHub organization TTS-Read is created. Existing repositories were transferred preserving visibility, and Voice was created private. Voice is published on main. ReadAloud is published in draft PR https://github.com/TTS-Read/ReadAloud/pull/2, which is mergeable. Readest update/build verification is tracked in its own shared-voice plan.
 
 Merged current origin/development, retaining the faster-start path and its 100-character units. Voice accepts an application-specific unit limit; the extension supplies its GPU limit. Re-ran npm run verify successfully after the merge.
