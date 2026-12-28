@@ -45,7 +45,9 @@ broken device's runs still resolve, with garbage audio. So:
    frames. A selection inside a text field is read from the field. On pages extensions may
    not touch, the context menu's `selectionText` is the fallback (its line breaks are
    lost).
-2. **Units** (`text.toUnits`). NFKC, invisible characters removed, hard-wrapped lines
+2. **Units** (`text.toUnits`). The adapter imports the tracked shared Voice modules from
+   `shared/voice/`. Voice narrates Markdown code before the existing cleanup and splitting.
+   Ordinary prose follows the same rules as before: NFKC, invisible characters removed, hard-wrapped lines
    joined (a line that continues in lowercase), split into lines, then sentences with
    `Intl.Segmenter`. A sentence over 250 characters is cut at clauses (`, ; : — ) (`),
    so the first audio never waits on a run-on sentence.

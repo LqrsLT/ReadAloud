@@ -64,6 +64,21 @@ How it works, and why it is built this way: [`.claude/docs/architecture.md`](.cl
 and [`.claude/docs/decisions/`](.claude/docs/decisions/). Branches: `feat/*` → `development` → `main`
 ([`.claude/rules/git.md`](.claude/rules/git.md)).
 
+## Shared narration
+
+[Voice](https://github.com/TTS-Read/Voice) supplies the common text preparation
+and code narration used by Readest too. The tracked `shared/voice/` snapshot ships
+inside the extension. Edit the Voice repository, then update this checkout with:
+
+```sh
+node ../Voice/scripts/sync.mjs .
+node ../Voice/scripts/sync.mjs --check .
+```
+
+Use the actual Voice path when working in a worktree. No separate checkout is
+needed to build or run ReadAloud. Markdown inline code and fenced code are read
+literally; HTML code-node extraction is not implemented yet.
+
 ## Licence
 
 MIT, see [LICENSE](LICENSE). Free to use, change and share; keep the copyright notice.

@@ -12,6 +12,6 @@
     "format:check": "npx --yes prettier@3.10.1 --check .",
     "lint": "npx --yes web-ext@8 lint --ignore-files \"scripts/**\" \"test/**\" \".claude/**\" \".github/**\" package.json README.md LICENSE",
     "verify": "npm run format:check && npm test && npm run lint",
-    "build": "mkdir -p dist && rm -f dist/kokoro-read-aloud.xpi && zip -qr -X dist/kokoro-read-aloud.xpi manifest.json background.html background.js engine.js store.js text.js voices.js get-selection.js popup.html popup.css popup.js icons vendor"
+    "build": "mkdir -p dist && rm -f dist/kokoro-read-aloud.xpi && zip -qr -X dist/kokoro-read-aloud.xpi manifest.json background.html background.js engine.js store.js text.js voices.js get-selection.js popup.html popup.css popup.js icons vendor shared"
   }
 }
